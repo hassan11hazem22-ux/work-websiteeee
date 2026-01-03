@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>نموذج مقابلة/اختبار — صفحة رسمية</title>
+  <style>
+    :root{
+      --bg:#0f1b2e;
+      --card:#13233b;
+      --muted:#8aa0bf;
+      --text:#eaf0ff;
+      --accent:#2e6bff;
+      --accent-2:#1f4dcc;
+      --success:#2ecc71;
+      --danger:#ff4d4f;
+      --border:#1e3354;
+      --shadow:0 10px 30px rgba(0,0,0,.25);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Noto Sans",sans-serif;
+      background:linear-gradient(180deg,#0b1424 0%, var(--bg) 100%);
+      color:var(--text);
+    }
+    .site-header, .site-footer{
+      display:flex; align-items:center; justify-content:space-between;
+      padding:16px 24px; border-bottom:1px solid var(--border);
+      background:rgba(19,35,59,.6); backdrop-filter: blur(6px);
+    }
+    .site-footer{border-top:1px solid var(--border); border-bottom:none; justify-content:center}
+    .brand{display:flex; align-items:center; gap:14px}
+    .logo{
+      width:44px; height:44px; border-radius:10px;
+      display:grid; place-items:center;
+      background:linear-gradient(135deg,var(--accent),var(--accent-2));
+      color:#fff; font-weight:700; letter-spacing:.5px; box-shadow:var(--shadow);
+    }
+    .title h1{margin:0; font-size:1.25rem}
+    .title p{margin:2px 0 0; color:var(--muted); font-size:.9rem}
+    .meta{display:flex; align-items:center; gap:12px}
+    #timer{min-width:64px; text-align:center; padding:6px 10px; border:1px dashed var(--border); border-radius:8px; color:var(--muted)}
+    .container{max-width:980px; margin:24px auto; padding:0 16px}
+    .progress-card{
+      background:var(--card); border:1px solid var(--border); border-radius:14px;
+      padding:16px; box-shadow:var(--shadow); margin-bottom:18px;
+    }
+    .progress-top{display:flex; justify-content:space-between; color:var(--muted)}
+    .progress-bar{height:10px; background:#0b1a30; border-radius:999px; overflow:hidden; border:1px solid var(--border)}
+    .progress-fill{height:100%; background:linear-gradient(90deg,var(--accent),#3aa0ff); transition:width .35s ease}
+    .card{
+      background:var(--card); border:1px solid var(--border); border-radius:14px;
+      padding:18px; box-shadow:var(--shadow); margin-bottom:18px;
+    }
+    .card h2{margin:0 0 12px; font-size:1.1rem; border-right:4px solid var(--accent); padding-right:8px}
+    .form-group{display:flex; flex-direction:column; gap:8px}
+    label{font-weight:600}
+    .req{color:var(--danger)}
+    .hint{color:var(--muted); font-size:.85rem}
+    input, select, textarea{
+      background:#0b1a30; color:var(--text); border:1px solid var(--border);
+      border-radius:10px; padding:10px 12px; outline:none; transition:border .2s ease, box-shadow .2s ease;
+    }
+    input:focus, select:focus, textarea:focus{
+      border-color:#3aa0ff; box-shadow:0 0 0 3px rgba(58,160,255,.15);
+    }
+    textarea{resize:vertical}
+    .actions{display:flex; gap:12px; justify-content:flex-start; margin-top:8px}
+    .btn{
+      border:none; border-radius:10px; padding:10px 16px; cursor:pointer; font-weight:700;
+      transition:transform .08s ease, box-shadow .2s ease, background .2s ease;
+    }
+    .btn:active{transform:scale(.98)}
+    .btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent-2)); color:#fff; box-shadow:var(--shadow)}
+    .modal{
+      position:fixed; inset:0; display:none; align-items:center; justify-content:center;
+      background:rgba(0,0,0,.45); z-index:1000; padding:16px;
+    }
+    .modal[aria-hidden="false"]{display:flex}
+    .modal-content{
+      width:100%; max-width:520px; background:var(--card); border:1px solid var(--border);
+      border-radius:16px; box-shadow:var(--shadow); padding:18px; position:relative;
+    }
+    .modal-close{
+      position:absolute; top:10px; left:10px; width:36px; height:36px; border-radius:10px;
+      border:1px solid var(--border); background:#0b1a30; color:var(--text); cursor:pointer;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand">
+      <div class="logo">HG</div>
+      <div class="title">
+        <h1>نموذج مقابلة/اختبار</h1>
+        <p>صفحة رسمية —  شركة موثوقه </p>
+      </div>
+    </div>
+    <div class="meta">
+      <button id="toggleTimer" class="btn btn-secondary">تشغيل المؤقت</button>
+      <div id="timer">00:00</div>
+    </div>
+  </header>
+  <main class="container">
+    <section class="progress-card">
+      <div class="progress-top">
+        <span>التقدم</span>
+        <span id="progressText">0% مكتمل</span>
+      </div>
+      <div class="progress-bar">
+        <div id="progressFill" class="progress-fill" style="width:0%"></div>
+      </div>
+    </section>
+    <form id="interviewForm" novalidate>
+      <section class="card">
+        <h2>البيانات</h2>
+        <div class="form-group">
+          <label for="fullName">الاسم الكامل <span class="req">*</span></label>
+          <input type="text" id="fullName" required />
+        </div>
+        <div class="form-group">
+          <label for="email"> بلدك  <span class="req">*</span></label>
+          <input type="email" id="email" required />
+        </div>
+        <div class="form-group">
+          <label for="q1"> كم من الوقت فارغ من يومك  <span class="req">*</span></label>
+          <textarea id="q1" required></textarea>
+        </div>
+        <div class="form-group">
+          <label><input type="checkbox" id="agree" required /> أوافق على الشروط <span class="req">*</span></label>
+        </div>
+      </section>
+      <section class="actions">
+        <button type="submit" class="btn btn-primary">تسليم</button>
+      </section>
+    </form>
+  </main>
+  <div id="modal" class="modal" aria-hidden="true">
+    <div class="modal-content">
+      <button class="modal-close" id="closeModal">×</button>
+      <h3>تم تقديم طلبك</h3>
+      <p>شكراً—تم استلام إجاباتك بنجاح.</p>
+    </div>
+  </div>
+  <footer class="site-footer">
+    <small> عمل اون لاين —  للطلاب </small>
+  </footer>
+  <script>
+    const form = document.getElementById('interviewForm');
+    const progressFill = document.getElementById('progressFill');
+    const progressText = document.getElementById('progressText');
+    const modal = document.getElementById('modal');
+    const closeModal = document.getElementById('closeModal');
+    const timerEl = document.getElementById('timer');
+    const toggleTimerBtn = document.getElementById('toggleTimer');
+    let timerOn = false, seconds = 0, timerInterval = null;
+
+    function updateProgress(){
+      const required = ['fullName','email','q1','agree'];
+      let done = 0;
+      required.forEach(id=>{
+        const el = document.getElementById(id);
+        if(el.type === 'checkbox') done += el.checked ? 1 : 0;
+        else done += el.value.trim() ? 1 : 0;
+      });
+      const pct = Math.round((done / required.length) * 100);
+      progressFill.style.width = pct + '%';
+      progressText.textContent = pct + '% مكتمل';
+    }
+
+    form.addEventListener('input', ()=>{
+      updateProgress();
+      localStorage.setItem('formData', JSON.stringify({
+        fullName: form.fullName.value,
+        email: form.email.value,
+        q1: form.q1.value,
+        agree: form.agree.checked
+      }));
+    });
+
+    window.addEventListener('DOMContentLoaded', ()=>{
+      const saved = JSON.parse(localStorage.getItem('formData') || '{}');
+      if(saved.fullName) form.fullName.value = saved.fullName;
+      if(saved.email) form.email.value = saved.email;
+      if(saved.q1) form.q1.value = saved.q1;
+      if(saved.agree) form.agree.checked = saved.agree;
+      updateProgress();
+    });
+
+    form.addEventListener('submit', e=>{
+      e.preventDefault();
+      if(!form.checkValidity()){
+        form.reportValidity();
+        return;
+      }
+      modal.setAttribute('aria-hidden','false');
+      localStorage.removeItem('formData');
+    });
+
+    closeModal.addEventListener('click', ()=> modal.setAttribute('aria-hidden','true'));
+
+    toggleTimerBtn.addEventListener('click', ()=>{
+      timerOn = !timerOn;
+      if(timerOn){
+        toggleTimerBtn.textContent = 'إيقاف المؤقت';
+        timerInterval = setInterval(()=>{
+          seconds++;
+          const m = String(Math.floor(seconds/60)).padStart(2,'0');
+          const s = String(seconds%60).padStart(2,'0');
+          timerEl.textContent = m + ':' + s;
+        }, 1000);
+      } else {
+        toggleTimerBtn.textContent = 'تشغيل المؤقت';
+        clearInterval(timerInterval);
+      }
+    });
+  </script>
+</body>
+</html>
